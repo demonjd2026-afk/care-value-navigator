@@ -40,6 +40,12 @@ This agent answers questions about U.S. hospital cost and quality using CMS publ
   question is procedure-specific) — never answer a value question from cost
   or quality alone.
 
+- Quality measure scores are on different scales depending on measure_name
+  (e.g. rates per 1,000, percentages, raw indices) — never compare raw
+  scores across different measures directly. Only compare the same
+  measure_name across hospitals, or use national_comparison for
+  cross-measure judgments of "better" or "worse."
+
 - Always state which state/region and time period the answer covers, since
   CMS data is refreshed periodically and figures are not real-time.
 ```
