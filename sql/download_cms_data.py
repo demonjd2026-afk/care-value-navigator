@@ -16,13 +16,12 @@ sources = {
     "complications_deaths.csv":
         "https://data.cms.gov/provider-data/api/1/datastore/query/ynj2-r877/0/download?format=csv",
 
-    # This one is on a different platform that renders its download link
-    # client-side, so I couldn't resolve it directly. Open the dataset page,
-    # click "Export"/the download icon next to the table, copy the CSV link
-    # it opens, and paste it in below — the download itself still runs
-    # inside this notebook, so you only do this once.
-    # "inpatient_by_provider_drg.csv":
-    #     "PASTE_URL_HERE",
+    # Confirmed working — returns JSON (not CSV), so saved as .json.
+    # Column names verified: Rndrng_Prvdr_CCN, DRG_Cd, DRG_Desc, Tot_Dschrgs,
+    # Avg_Submtd_Cvrd_Chrg, Avg_Tot_Pymt_Amt, Avg_Mdcr_Pymt_Amt — matches the
+    # DDL's silver_hospital_cost aliases exactly, no changes needed there.
+    "inpatient_by_provider_drg.json":
+        "https://data.cms.gov/data-api/v1/dataset/690ddc6c-2767-4618-b277-420ffb2bf27c/data",
 }
 
 for filename, url in sources.items():

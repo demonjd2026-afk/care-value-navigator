@@ -45,10 +45,8 @@ SELECT * FROM read_files(
 
 CREATE OR REPLACE TABLE bronze_inpatient_by_provider_drg AS
 SELECT * FROM read_files(
-  '/Volumes/main/care_value_navigator/raw_files/inpatient_by_provider_drg.csv',
-  format => 'csv',
-  header => true,
-  inferSchema => true
+  '/Volumes/main/care_value_navigator/raw_files/inpatient_by_provider_drg.json',
+  format => 'json'
 );
 
 CREATE OR REPLACE TABLE bronze_complications_deaths AS
