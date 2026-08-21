@@ -10,15 +10,19 @@ sources = {
     "hospital_general_info.csv":
         "https://data.cms.gov/provider-data/api/1/datastore/query/xubh-q36u/0/download?format=csv",
 
-    # These two don't expose the same datastore API pattern on the newer
-    # platform. Go to the dataset page, click "Export"/"Download the entire
-    # dataset" (top right, next to the table), copy the CSV link it opens,
-    # and paste it in below — the download itself still runs inside this
-    # notebook, so you only do this once per URL.
+    # Same Provider Data Catalog platform as Hospital General Info, so the
+    # same query API pattern applies (dataset id ynj2-r877). Not byte-verified
+    # like the first one — check the header row against the DDL after this loads.
+    "complications_deaths.csv":
+        "https://data.cms.gov/provider-data/api/1/datastore/query/ynj2-r877/0/download?format=csv",
+
+    # This one is on a different platform that renders its download link
+    # client-side, so I couldn't resolve it directly. Open the dataset page,
+    # click "Export"/the download icon next to the table, copy the CSV link
+    # it opens, and paste it in below — the download itself still runs
+    # inside this notebook, so you only do this once.
     # "inpatient_by_provider_drg.csv":
-    #     "https://data.cms.gov/provider-summary-by-type-of-service/medicare-inpatient-hospitals/medicare-inpatient-hospitals-by-provider-and-service/data",  # noqa: replace with actual export link
-    # "complications_deaths.csv":
-    #     "https://data.cms.gov/provider-data/dataset/<id-you-copy>/data",  # noqa: replace with actual export link
+    #     "PASTE_URL_HERE",
 }
 
 for filename, url in sources.items():
