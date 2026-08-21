@@ -41,7 +41,7 @@ AS SELECT * FROM read_files(
   '/Volumes/main/care_value_navigator/raw_files/hospital_general_info.csv',
   format => 'csv',
   header => true,
-  inferSchema => true
+  inferSchema => false
 );
 
 CREATE OR REPLACE TABLE bronze_inpatient_by_provider_drg
@@ -57,7 +57,7 @@ AS SELECT * FROM read_files(
   '/Volumes/main/care_value_navigator/raw_files/complications_deaths.csv',
   format => 'csv',
   header => true,
-  inferSchema => true
+  inferSchema => false
 );
 
 -- ============================================================================
@@ -76,7 +76,7 @@ SELECT
   `ZIP Code`                      AS zip,
   `Hospital Type`                AS hospital_type,
   `Hospital Ownership`           AS ownership_type,
-  CAST(`Hospital overall rating` AS INT) AS overall_rating
+  TRY_CAST(`Hospital overall rating` AS INT) AS overall_rating  -- CMS uses "Not Available" as a placeholder; TRY_CAST nulls it instead of erroring
 FROM bronze_hospital_general_info;
 
 CREATE OR REPLACE TABLE silver_hospital_cost AS
@@ -84,10 +84,10 @@ SELECT
   `Rndrng_Prvdr_CCN`             AS hospital_id,
   `DRG_Cd`                       AS drg_code,
   `DRG_Desc`                     AS drg_description,
-  CAST(`Tot_Dschrgs` AS INT)        AS total_discharges,
-  CAST(`Avg_Submtd_Cvrd_Chrg` AS DOUBLE) AS avg_covered_charges,
-  CAST(`Avg_Tot_Pymt_Amt` AS DOUBLE)     AS avg_total_payments,
-  CAST(`Avg_Mdcr_Pymt_Amt` AS DOUBLE)    AS avg_medicare_payments
+  TRY_CAST(`Tot_Dschrgs` AS INT)        AS total_discharges,
+  TRY_CAST(`Avg_Submtd_Cvrd_Chrg` AS DOUBLE) AS avg_covered_charges,
+  TRY_CAST(`Avg_Tot_Pymt_Amt` AS DOUBLE)     AS avg_total_payments,
+  TRY_CAST(`Avg_Mdcr_Pymt_Amt` AS DOUBLE)    AS avg_medicare_payments
 FROM bronze_inpatient_by_provider_drg;
 
 CREATE OR REPLACE TABLE silver_hospital_quality AS
@@ -95,7 +95,7 @@ SELECT
   `Facility ID`                 AS hospital_id,
   `Measure ID`                   AS measure_id,
   `Measure Name`                  AS measure_name,
-  CAST(`Score` AS DOUBLE)        AS score,
+  TRY_CAST(`Score` AS DOUBLE)    AS score,   -- CMS suppresses small-sample scores as "Not Available"; TRY_CAST nulls them instead of erroring
   `Compared to National`         AS national_comparison
 FROM bronze_complications_deaths;
 
