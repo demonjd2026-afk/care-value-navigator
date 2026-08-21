@@ -1,0 +1,12 @@
+# CMS raw CSV exports — large, publicly re-downloadable, don't commit
+data/raw_files/*.csv
+
+# Databricks CLI / auth
+.databrickscfg
+*.pem
+
+# OS/editor cruft
+.DS_Store
+.vscode/
+__pycache__/
+*.pyc
