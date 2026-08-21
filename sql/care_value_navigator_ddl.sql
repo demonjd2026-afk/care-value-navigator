@@ -35,22 +35,25 @@ CREATE VOLUME IF NOT EXISTS raw_files;
 -- BRONZE — raw load, minimal typing, keep source columns as-is
 -- ============================================================================
 
-CREATE OR REPLACE TABLE bronze_hospital_general_info AS
-SELECT * FROM read_files(
+CREATE OR REPLACE TABLE bronze_hospital_general_info
+TBLPROPERTIES ('delta.columnMapping.mode' = 'name', 'delta.minReaderVersion' = '2', 'delta.minWriterVersion' = '5')
+AS SELECT * FROM read_files(
   '/Volumes/main/care_value_navigator/raw_files/hospital_general_info.csv',
   format => 'csv',
   header => true,
   inferSchema => true
 );
 
-CREATE OR REPLACE TABLE bronze_inpatient_by_provider_drg AS
-SELECT * FROM read_files(
+CREATE OR REPLACE TABLE bronze_inpatient_by_provider_drg
+TBLPROPERTIES ('delta.columnMapping.mode' = 'name', 'delta.minReaderVersion' = '2', 'delta.minWriterVersion' = '5')
+AS SELECT * FROM read_files(
   '/Volumes/main/care_value_navigator/raw_files/inpatient_by_provider_drg.json',
   format => 'json'
 );
 
-CREATE OR REPLACE TABLE bronze_complications_deaths AS
-SELECT * FROM read_files(
+CREATE OR REPLACE TABLE bronze_complications_deaths
+TBLPROPERTIES ('delta.columnMapping.mode' = 'name', 'delta.minReaderVersion' = '2', 'delta.minWriterVersion' = '5')
+AS SELECT * FROM read_files(
   '/Volumes/main/care_value_navigator/raw_files/complications_deaths.csv',
   format => 'csv',
   header => true,
