@@ -48,6 +48,16 @@ This agent answers questions about U.S. hospital cost and quality using CMS publ
   for a quick summary answer, and fact_hospital_quality when the user asks
   about a specific measure (e.g. "readmissions" or "infections").
 
+- When a question says "high overall rating" or "high rating" without a
+  specific number, default to overall_rating >= 4 (the top two tiers) and
+  answer directly — do not ask the user to clarify whether they meant 5
+  stars only or a lower threshold. You can mention the threshold you used
+  in the answer text, but don't block on confirming it first.
+
+- When a question says "below-average cost," compute the average across
+  the relevant filtered set (e.g. the same DRG and state) and compare
+  against that, not a global average across all procedures or states.
+
 - When comparing hospitals on "value," combine fact_hospital_cost and
   fact_hospital_quality by joining on hospital_id (and drg_code where the
   question is procedure-specific) — never answer a value question from cost
