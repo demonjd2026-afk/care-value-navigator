@@ -56,22 +56,30 @@ This agent answers questions about U.S. hospital cost and quality using CMS publ
   measure_name across hospitals, or use national_comparison for
   cross-measure judgments of "better" or "worse."
 
+- When a question mentions "readmission rate" without more detail, filter
+  fact_hospital_quality to measure_name = 'Hybrid Hospital-Wide All-Cause
+  Risk Standardized Readmission Rate' before joining or aggregating — this
+  is the standard readmission measure in this dataset. Do not attempt to
+  treat readmission_rate as if it were a column on fact_hospital_cost; it
+  only exists as a filtered row in fact_hospital_quality, joined by
+  hospital_id.
+
 - Always state which state/region and time period the answer covers, since
   CMS data is refreshed periodically and figures are not real-time.
 ```
 
-## Example questions (5–8, spanning simple → multi-hop)
+## Example questions (4 confirmed reliable — matches the app's clickable examples)
 
 Add these verbatim as Genie's example questions — they train the retrieval and also double as your demo script:
 
 1. "Which hospitals in Texas have the highest overall rating?"
-2. "What's the average total payment for knee replacement (DRG) across hospitals in California?"
-3. "Which hospitals have a readmission rate better than the national average?"
-4. "Show hospitals in Florida with both a high overall rating and below-average cost for hip replacement."
-5. "Compare cost and readmission rate for the top 5 hospitals by discharge volume for [DRG] in [state]."
-6. "Which ownership type (nonprofit, for-profit, government) has the best average quality scores?"
+2. "What's the average total payment for knee replacement across hospitals in California?"
+3. "Show hospitals in Florida with both a high overall rating and below-average cost for hip replacement."
+4. "Which ownership type (nonprofit, for-profit, government) has the best average quality scores?"
 
-Question 4–5 are your showcase multi-hop chains for the demo — they're the ones that make the "if Genie were removed, would the answer change" gut check obvious.
+Question 3 is your showcase multi-hop chain for the demo — it's the one that makes the "if Genie were removed, would the answer change" gut check obvious.
+
+**Not included above — known unreliable:** questions combining cost with "readmission rate" (e.g. "compare cost and readmission rate for top hospitals by DRG") intermittently return "no data available" even when data exists, because `readmission_rate` isn't a real column — it requires Genie to first filter `fact_hospital_quality` to the specific measure name. The instructions above now include an explicit mapping rule for this; re-test before re-adding it as a public example.
 
 ## App-side note
 

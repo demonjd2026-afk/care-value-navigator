@@ -57,8 +57,11 @@ See [`sql/care_value_navigator_ddl.sql`](sql/care_value_navigator_ddl.sql) for t
 - "Which hospitals in Texas have the highest overall rating?"
 - "What's the average total payment for knee replacement across hospitals in California?"
 - "Show hospitals in Florida with both a high overall rating and below-average cost for hip replacement."
-- "Compare cost and readmission rate for the top 5 hospitals by discharge volume for DRG 470 in Texas."
 - "Which ownership type (nonprofit, for-profit, government) has the best average quality scores?"
+
+**Known-flaky, not used in the app:**
+
+- "Compare cost and readmission rate for the top 5 hospitals by discharge volume for DRG 470 in Texas." — `readmission_rate` isn't a real column in `fact_hospital_quality` (it's stored as `measure_name`/`score` rows), so Genie has to first filter to the right measure before joining, and it doesn't always do that step. Sometimes returns real data, sometimes "no data available" for the same question. Left out of the app's examples until the Genie instructions are tightened further to make this reliable.
 
 **More to try** (reasonable questions the schema supports — not all individually verified, so results may vary):
 
