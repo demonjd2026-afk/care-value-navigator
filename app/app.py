@@ -65,18 +65,18 @@ st.caption(
 
 
 @st.fragment
-def chat_section():
+def chat_section(question: str | None):
     """
-    Scoping the whole chat interaction in a fragment means only this block
-    reruns when a question is submitted — the title/caption above never
-    dims or flickers, and there's no stale-frame duplication while Genie
-    is thinking (both are artifacts of a full-script rerun otherwise).
+    History rendering and response generation are scoped in a fragment so
+    only this reruns on a new question — the title/caption stay static and
+    there's no stale-frame flicker. st.chat_input itself must stay OUTSIDE
+    this fragment (in the main script body) or Streamlit won't pin it to
+    the bottom of the page — that's a documented Streamlit constraint, not
+    a choice.
     """
     for msg in st.session_state.history:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
-
-    question = st.chat_input("e.g. Which hospitals in Texas have the highest overall rating?")
 
     if question:
         st.session_state.history.append({"role": "user", "content": question})
@@ -108,11 +108,10 @@ def chat_section():
                 df = extract_dataframe(genie_message, SPACE_ID)
                 st.session_state.last_df = df
 
-    # ---------------------------------------------------------------------
+    # -----------------------------------------------------------------
     # Comparison view — rendered from the last Genie result only. Kept
-    # inside the fragment so it updates in the same scoped rerun as the
-    # chat, rather than needing a full-page rerun to refresh.
-    # ---------------------------------------------------------------------
+    # inside the fragment so it updates in the same scoped rerun.
+    # -----------------------------------------------------------------
     if st.session_state.last_df is not None and not st.session_state.last_df.empty:
         st.divider()
         st.subheader("Comparison")
@@ -126,4 +125,7 @@ def chat_section():
                 st.bar_chart(df, x=state_col, y=numeric_cols[0])
 
 
-chat_section()
+# chat_input MUST be called here, in the main script body — not inside the
+# fragment above — for Streamlit to pin it to the bottom of the page.
+new_question = st.chat_input("e.g. Which hospitals in Texas have the highest overall rating?")
+chat_section(new_question)
