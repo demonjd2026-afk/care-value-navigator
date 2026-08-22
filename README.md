@@ -52,11 +52,22 @@ See [`sql/care_value_navigator_ddl.sql`](sql/care_value_navigator_ddl.sql) for t
 
 ## What users can ask Genie
 
+**Confirmed working, shown as clickable examples in the app:**
+
 - "Which hospitals in Texas have the highest overall rating?"
 - "What's the average total payment for knee replacement across hospitals in California?"
-- "Which hospitals have a readmission rate better than the national average?"
 - "Show hospitals in Florida with both a high overall rating and below-average cost for hip replacement."
-- "Compare cost and readmission rate for the top 5 hospitals by discharge volume for [DRG] in [state]."
+- "Compare cost and readmission rate for the top 5 hospitals by discharge volume for DRG 470 in Texas."
+- "Which ownership type (nonprofit, for-profit, government) has the best average quality scores?"
+
+**More to try** (reasonable questions the schema supports — not all individually verified, so results may vary):
+
+- "Which state has the most 5-star hospitals?"
+- "What's the average cost of a knee replacement at [a specific hospital name]?"
+- "Compare average hip replacement cost across ownership types."
+- "Which hospitals have the lowest cost for pneumonia treatment in New York?"
+- "Show hospitals with both a high discharge volume and a high overall rating for hip replacement."
+- "What's the cheapest hospital for DRG 470 in a given state?"
 
 Full curation spec (agent instructions, glossary rules, example questions) is in [`genie/genie_agent_instructions.md`](genie/genie_agent_instructions.md).
 
