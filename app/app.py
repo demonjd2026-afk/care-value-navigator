@@ -63,50 +63,67 @@ st.caption(
     "Genie answers your question; the comparison view below reflects exactly what it returned."
 )
 
-for msg in st.session_state.history:
-    with st.chat_message(msg["role"]):
-        st.markdown(msg["content"])
 
-question = st.chat_input("e.g. Which hospitals in Texas have the highest overall rating?")
+@st.fragment
+def chat_section():
+    """
+    Scoping the whole chat interaction in a fragment means only this block
+    reruns when a question is submitted — the title/caption above never
+    dims or flickers, and there's no stale-frame duplication while Genie
+    is thinking (both are artifacts of a full-script rerun otherwise).
+    """
+    for msg in st.session_state.history:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
 
-if question:
-    st.session_state.history.append({"role": "user", "content": question})
-    with st.chat_message("user"):
-        st.markdown(question)
+    question = st.chat_input("e.g. Which hospitals in Texas have the highest overall rating?")
 
-    with st.chat_message("assistant"):
-        with st.spinner("Asking Genie..."):
-            if st.session_state.conversation_id is None:
-                genie_message = w.genie.start_conversation_and_wait(
-                    space_id=SPACE_ID, content=question
-                )
-                st.session_state.conversation_id = genie_message.conversation_id
-            else:
-                genie_message = w.genie.create_message_and_wait(
-                    space_id=SPACE_ID,
-                    conversation_id=st.session_state.conversation_id,
-                    content=question,
-                )
+    if question:
+        st.session_state.history.append({"role": "user", "content": question})
+        with st.chat_message("user"):
+            st.markdown(question)
 
-            answer_text = extract_text(genie_message)
-            st.markdown(answer_text)
-            st.session_state.history.append({"role": "assistant", "content": answer_text})
+        with st.chat_message("assistant"):
+            with st.spinner("Asking Genie..."):
+                try:
+                    if st.session_state.conversation_id is None:
+                        genie_message = w.genie.start_conversation_and_wait(
+                            space_id=SPACE_ID, content=question
+                        )
+                        st.session_state.conversation_id = genie_message.conversation_id
+                    else:
+                        genie_message = w.genie.create_message_and_wait(
+                            space_id=SPACE_ID,
+                            conversation_id=st.session_state.conversation_id,
+                            content=question,
+                        )
+                except Exception as e:
+                    st.error(f"Genie failed to answer this question: {e}")
+                    st.stop()
 
-            df = extract_dataframe(genie_message, SPACE_ID)
-            st.session_state.last_df = df
+                answer_text = extract_text(genie_message)
+                st.markdown(answer_text)
+                st.session_state.history.append({"role": "assistant", "content": answer_text})
 
-# ---------------------------------------------------------------------------
-# Comparison view — rendered from the last Genie result only
-# ---------------------------------------------------------------------------
-if st.session_state.last_df is not None and not st.session_state.last_df.empty:
-    st.divider()
-    st.subheader("Comparison")
-    df = st.session_state.last_df
-    st.dataframe(df, use_container_width=True)
+                df = extract_dataframe(genie_message, SPACE_ID)
+                st.session_state.last_df = df
 
-    # Optional state-level view if a "state" column is present in the result
-    if "state" in [c.lower() for c in df.columns]:
-        state_col = next(c for c in df.columns if c.lower() == "state")
-        numeric_cols = df.select_dtypes(include="number").columns
-        if len(numeric_cols) > 0:
-            st.bar_chart(df, x=state_col, y=numeric_cols[0])
+    # ---------------------------------------------------------------------
+    # Comparison view — rendered from the last Genie result only. Kept
+    # inside the fragment so it updates in the same scoped rerun as the
+    # chat, rather than needing a full-page rerun to refresh.
+    # ---------------------------------------------------------------------
+    if st.session_state.last_df is not None and not st.session_state.last_df.empty:
+        st.divider()
+        st.subheader("Comparison")
+        df = st.session_state.last_df
+        st.dataframe(df, use_container_width=True)
+
+        if "state" in [c.lower() for c in df.columns]:
+            state_col = next(c for c in df.columns if c.lower() == "state")
+            numeric_cols = df.select_dtypes(include="number").columns
+            if len(numeric_cols) > 0:
+                st.bar_chart(df, x=state_col, y=numeric_cols[0])
+
+
+chat_section()
