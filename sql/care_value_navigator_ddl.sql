@@ -136,3 +136,28 @@ COMMENT ON TABLE fact_hospital_cost IS
   'One row per hospital per DRG: discharge volume and average charges/payments for that procedure at that hospital.';
 COMMENT ON TABLE fact_hospital_quality IS
   'One row per hospital per quality measure (e.g. readmission rate, mortality rate): the score and how it compares to the national average.';
+
+-- ============================================================================
+-- Gold-layer optimization — cheap to add, real benefit if this dataset ever
+-- grows (multi-year history, more procedures). At the current ~146K-row
+-- scale, Databricks serverless SQL is fast enough that this won't be
+-- noticeable, but it's the right habit and costs nothing to include.
+-- ============================================================================
+
+-- Liquid clustering on the columns Genie's generated SQL filters/joins on
+-- most often (state lookups, hospital_id joins, drg_code filters).
+ALTER TABLE dim_hospital CLUSTER BY (state, hospital_id);
+ALTER TABLE fact_hospital_cost CLUSTER BY (hospital_id, drg_code);
+ALTER TABLE fact_hospital_quality CLUSTER BY (hospital_id, measure_id);
+
+-- OPTIMIZE compacts small files and applies the clustering above.
+OPTIMIZE dim_hospital;
+OPTIMIZE fact_hospital_cost;
+OPTIMIZE fact_hospital_quality;
+
+-- Keeps the query optimizer's statistics fresh so it picks good join/filter
+-- plans — worth re-running after any future data refresh.
+ANALYZE TABLE dim_hospital COMPUTE STATISTICS FOR ALL COLUMNS;
+ANALYZE TABLE dim_drg COMPUTE STATISTICS FOR ALL COLUMNS;
+ANALYZE TABLE fact_hospital_cost COMPUTE STATISTICS FOR ALL COLUMNS;
+ANALYZE TABLE fact_hospital_quality COMPUTE STATISTICS FOR ALL COLUMNS;
