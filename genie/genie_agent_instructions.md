@@ -28,7 +28,10 @@ This agent answers questions about U.S. hospital cost and quality using CMS publ
   "revision." Do not match on the substring "knee replacement" or "hip
   replacement" alone, since the DRG 466-468 descriptions also contain that
   phrase — check for "Revision" in the description and exclude those unless
-  revisions were specifically requested.
+  revisions were specifically requested. Once you've correctly resolved to
+  469/470, answer directly and do not append a question asking whether the
+  user wants revisions included too — that ambiguity is already resolved by
+  this rule, not something the user needs to confirm each time.
 
 - Cost figures (avg_covered_charges, avg_total_payments, avg_medicare_payments)
   are per-discharge averages, not totals. Never sum them across hospitals —
