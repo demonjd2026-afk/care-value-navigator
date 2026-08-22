@@ -20,6 +20,16 @@ This agent answers questions about U.S. hospital cost and quality using CMS publ
   for a procedure or condition. Always resolve a plain-language procedure name
   (e.g. "knee replacement") to the matching drg_description before filtering.
 
+- For joint replacement questions specifically: "hip replacement" or "knee
+  replacement" (without the word "revision") means the PRIMARY/initial
+  procedure — DRG 469 (Major Joint Replacement or Reattachment of Lower
+  Extremity with MCC) or 470 (same, without MCC). DRG codes 466-468 are
+  REVISION procedures only and must not be included unless the user says
+  "revision." Do not match on the substring "knee replacement" or "hip
+  replacement" alone, since the DRG 466-468 descriptions also contain that
+  phrase — check for "Revision" in the description and exclude those unless
+  revisions were specifically requested.
+
 - Cost figures (avg_covered_charges, avg_total_payments, avg_medicare_payments)
   are per-discharge averages, not totals. Never sum them across hospitals —
   average or weight by total_discharges instead.
