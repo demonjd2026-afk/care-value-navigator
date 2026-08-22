@@ -19,6 +19,11 @@ st.set_page_config(page_title="Care Value Navigator", layout="wide")
 SPACE_ID = os.getenv("GENIE_SPACE_ID")
 w = WorkspaceClient()
 
+# --- TEMPORARY DEBUG: remove once GENIE_SPACE_ID is confirmed working ---
+with st.expander("Debug: environment variables"):
+    st.write({k: v for k, v in os.environ.items() if "GENIE" in k.upper() or "SPACE" in k.upper()})
+# --- end debug ---
+
 if "conversation_id" not in st.session_state:
     st.session_state.conversation_id = None
 if "history" not in st.session_state:
