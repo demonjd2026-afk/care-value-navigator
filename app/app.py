@@ -127,5 +127,21 @@ def chat_section(question: str | None):
 
 # chat_input MUST be called here, in the main script body — not inside the
 # fragment above — for Streamlit to pin it to the bottom of the page.
+
+EXAMPLE_QUESTIONS = [
+    "Which hospitals in Texas have the highest overall rating?",
+    "Show hospitals in Florida with both a high overall rating and below-average cost for hip replacement.",
+    "Compare cost and readmission rate for the top 5 hospitals by discharge volume for DRG 470 in Texas.",
+    "Which ownership type (nonprofit, for-profit, government) has the best average quality scores?",
+]
+
+example_clicked = None
+if not st.session_state.history:
+    st.write("**Try an example:**")
+    cols = st.columns(len(EXAMPLE_QUESTIONS))
+    for col, q in zip(cols, EXAMPLE_QUESTIONS):
+        if col.button(q, use_container_width=True):
+            example_clicked = q
+
 new_question = st.chat_input("e.g. Which hospitals in Texas have the highest overall rating?")
-chat_section(new_question)
+chat_section(new_question or example_clicked)
